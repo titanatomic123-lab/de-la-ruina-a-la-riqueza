@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>De la Ruina a la Riqueza</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h1>De la Ruina a la Riqueza</h1>
+
+    <!-- Escena animada tipo RPG retro -->
+    <canvas id="escena-juego" width="680" height="170"></canvas>
+
+    <!-- Panel de Estado -->
+    <div class="panel">
+        <p><strong>Dinero:</strong> $<span id="dinero">0</span> | <strong>Ingresos automáticos:</strong> $<span id="pasivo">0</span>/seg</p>
+        <p><strong>Nivel:</strong> <span id="nivel">1</span> - <span id="rango">En la ruina</span></p>
+        <p>
+            <strong>Energía:</strong> <span id="energia">100</span>/<span id="energia-max">100</span>
+            <progress id="barra-energia" value="100" max="100"></progress>
+            <button id="btn-descansar">Descansar (+Energía gratis)</button>
+        </p>
+        <p><strong>Misiones completadas:</strong> <span id="misiones-completadas">0</span></p>
+    </div>
+
+    <hr>
+
+    <!-- Lista de Misiones -->
+    <h2>Misiones disponibles</h2>
+    <div id="lista-misiones"></div>
+
+    <hr>
+
+    <!-- Tienda de Mejoras e Inversiones -->
+    <h2>Tienda de mejoras e inversiones</h2>
+    <div id="lista-tienda"></div>
+
+    <hr>
+
+    <!-- Mensajes de lo que va pasando -->
+    <p><strong>Última acción:</strong> <span id="mensaje">¡Empieza trabajando para salir de la ruina!</span></p>
+
+    <button id="btn-reiniciar">Reiniciar progreso</button>
+
+    <script src="script.js"></script>
+</body>
+</html>
