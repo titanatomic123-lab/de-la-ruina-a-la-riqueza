@@ -256,6 +256,96 @@ function actualizarPantalla() {
     });
 }
 
+// Matrices pixel-art (12x16) para animación de caminar y reposo
+const SPRITE_IDLE = [
+    "....HHHH....",
+    "...HHHHHH...",
+    "...HSSSSHH..",
+    "...SESEES...",
+    "...SSSSSS...",
+    "....SSSS....",
+    "...TTBBTT...",
+    "..TTTTTBTT..",
+    "..S.TTTT.S..",
+    "..S.TBBT.S..",
+    "....PPPP....",
+    "....PPPP....",
+    "...PP..PP...",
+    "...PP..PP...",
+    "...FF..FF...",
+    "..FFF..FFF.."
+];
+
+const SPRITE_WALK = [
+    "....HHHH....",
+    "...HHHHHH...",
+    "...HSSSSHH..",
+    "...SESEES...",
+    "...SSSSSS...",
+    "....SSSS....",
+    "..TTTBBTT...",
+    ".TTTTTTBTT..",
+    "..S.TTTT.S..",
+    "....TBBT.S..",
+    "....PPPP....",
+    "...PP..PP...",
+    "..PP....PP..",
+    "..FF....FF..",
+    ".FFF....FFF.",
+    "............"
+];
+
+// Partículas de monedas/estrellas al completar misión
+let particulas = [];
+
+function crearParticulas(x, y, cantidad = 14) {
+    for (let i = 0; i < cantidad; i++) {
+        particulas.push({
+            x,
+            y,
+            vx: (Math.random() - 0.5) * 4.5,
+            vy: -Math.random() * 4 - 1.5,
+            vida: 35 + Math.floor(Math.random() * 20),
+            color: Math.random() > 0.4 ? "#ffd166" : "#fff3b0",
+            tam: Math.random() > 0.5 ? 4 : 3
+        });
+    }
+}
+
+function obtenerPaletaPorNivel(nivel) {
+    if (nivel === 1) {
+        return { H: "#5c3d2e", S: "#f1c27d", E: "#1f2937", T: "#6b7280", B: "#4b5563", P: "#374151", F: "#2b2118" };
+    }
+    if (nivel === 2) {
+        return { H: "#4a3222", S: "#f1c27d", E: "#111827", T: "#3b82f6", B: "#1d4ed8", P: "#1e293b", F: "#3f2e21" };
+    }
+    if (nivel === 3) {
+        return { H: "#3b2314", S: "#f1c27d", E: "#111827", T: "#10b981", B: "#d97706", P: "#1f2937", F: "#451a03" };
+    }
+    if (nivel === 4) {
+        return { H: "#2c1810", S: "#f1c27d", E: "#111827", T: "#7c3aed", B: "#fbbf24", P: "#111827", F: "#78350f" };
+    }
+    // Nivel 5: Magnate (traje oscuro + detalles dorados + cabello/corona brillante)
+    return { H: "#fbbf24", S: "#f1c27d", E: "#111827", T: "#1e1b4b", B: "#ffd166", P: "#0f172a", F: "#b45309" };
+}
+
+function dibujarSprite(matriz, x, y, escala, paleta, mirarIzquierda) {
+    for (let fila = 0; fila < matriz.length; fila++) {
+        for (let col = 0; col < matriz[fila].length; col++) {
+            const letra = matriz[fila][col];
+            if (letra === ".") continue;
+            ctx.fillStyle = paleta[letra] || "#ffffff";
+            const drawCol = mirarIzquierda ? matriz[fila].length - 1 - col : col;
+            ctx.fillRect(
+                Math.round(x + drawCol * escala),
+                Math.round(y + fila * escala),
+                escala,
+                escala
+            );
+        }
+    }
+}
+
 function dibujarEscena(tiempoMs = 0) {
     if (!ctx) return;
 
@@ -263,24 +353,57 @@ function dibujarEscena(tiempoMs = 0) {
     const h = canvas.height;
     const sueloY = 128;
 
+    // 1. Cielo según nivel
     if (juego.nivel <= 2) {
-        ctx.fillStyle = "#3b4252";
+        ctx.fillStyle = "#2e3440";
     } else if (juego.nivel <= 4) {
-        ctx.fillStyle = "#2b4c7e";
+        ctx.fillStyle = "#234e70";
     } else {
-        ctx.fillStyle = "#4a3500";
+        ctx.fillStyle = "#3b2400";
     }
     ctx.fillRect(0, 0, w, sueloY);
 
-    ctx.fillStyle = juego.nivel >= 4 ? "#ffd166" : "#4c566a";
-    for (let x = 30; x < w; x += 110) {
-        ctx.fillRect(x, sueloY - 26, 28, 26);
+    // 2. Nubes / estrellas moviéndose lento
+    ctx.fillStyle = juego.nivel >= 5 ? "#fde68a" : "rgba(255,255,255,0.18)";
+    for (let i = 0; i < 4; i++) {
+        const nubeX = ((i * 180 + tiempoMs * 0.02) % (w + 60)) - 30;
+        const nubeY = 28 + (i % 2) * 18;
+        ctx.fillRect(nubeX, nubeY, 36, 10);
+        ctx.fillRect(nubeX + 8, nubeY - 6, 20, 6);
     }
 
-    ctx.fillStyle = juego.nivel >= 3 ? "#3a5a40" : "#5c4d3c";
-    ctx.fillRect(0, sueloY, w, h - sueloY);
+    // 3. Fondo (edificios/árboles que mejoran con el nivel)
+    for (let x = 25; x < w; x += 105) {
+        if (juego.nivel <= 2) {
+            // Postes/cajas simples en ruina
+            ctx.fillStyle = "#434c5e";
+            ctx.fillRect(x, sueloY - 24, 24, 24);
+        } else if (juego.nivel <= 4) {
+            // Árboles pixelados
+            ctx.fillStyle = "#5c3d2e";
+            ctx.fillRect(x + 10, sueloY - 18, 8, 18);
+            ctx.fillStyle = "#2d6a4f";
+            ctx.fillRect(x, sueloY - 36, 28, 18);
+            ctx.fillRect(x + 4, sueloY - 44, 20, 8);
+        } else {
+            // Pilares dorados de magnate
+            ctx.fillStyle = "#b45309";
+            ctx.fillRect(x, sueloY - 42, 22, 42);
+            ctx.fillStyle = "#ffd166";
+            ctx.fillRect(x - 3, sueloY - 48, 28, 6);
+            ctx.fillRect(x + 4, sueloY - 38, 4, 34);
+        }
+    }
 
-    if (animPersonaje.caminandoHasta !== null) {
+    // 4. Suelo con pasto/borde superior
+    ctx.fillStyle = juego.nivel >= 3 ? "#40916c" : "#6c584c";
+    ctx.fillRect(0, sueloY, w, 6);
+    ctx.fillStyle = juego.nivel >= 3 ? "#2d6a4f" : "#4a3f35";
+    ctx.fillRect(0, sueloY + 6, w, h - sueloY - 6);
+
+    // 5. Movimiento del personaje
+    const caminando = animPersonaje.caminandoHasta !== null;
+    if (caminando) {
         const diff = animPersonaje.caminandoHasta - animPersonaje.x;
         if (Math.abs(diff) < 4) {
             animPersonaje.caminandoHasta = null;
@@ -290,46 +413,56 @@ function dibujarEscena(tiempoMs = 0) {
         }
     }
 
-    const rebote = Math.abs(Math.sin(tiempoMs / 180)) * 6;
+    const escala = 3; // 12x16 píxeles * 3 = 36x48 px
+    const respiracion = caminando ? Math.abs(Math.sin(tiempoMs / 90)) * 3 : Math.sin(tiempoMs / 260) * 1.5;
     const px = animPersonaje.x;
-    const py = sueloY - 34 - rebote;
+    const py = sueloY - (16 * escala) + 4 - respiracion;
 
-    ctx.fillStyle = "rgba(0,0,0,0.35)";
+    // 6. Sombra suave bajo los pies
+    ctx.fillStyle = "rgba(0,0,0,0.38)";
     ctx.beginPath();
-    ctx.ellipse(px + 14, sueloY + 4, 14, 5, 0, 0, Math.PI * 2);
+    ctx.ellipse(px + 18, sueloY + 4, 15, 5, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = juego.nivel >= 3 ? "#ffd166" : "#e07a5f";
-    ctx.fillRect(px + 6, py, 16, 14);
+    // 7. Dibujar sprite pixel-art (alterna frame si camina)
+    const usarWalk = caminando && Math.floor(tiempoMs / 130) % 2 === 0;
+    const spriteActual = usarWalk ? SPRITE_WALK : SPRITE_IDLE;
+    const paleta = obtenerPaletaPorNivel(juego.nivel);
+    dibujarSprite(spriteActual, px, py, escala, paleta, animPersonaje.dir < 0);
 
-    ctx.fillStyle = "#111827";
-    const ojoX = animPersonaje.dir > 0 ? px + 16 : px + 8;
-    ctx.fillRect(ojoX, py + 5, 3, 3);
-
-    ctx.fillStyle = "#3d5a80";
-    ctx.fillRect(px + 4, py + 14, 20, 14);
-
-    const paso = animPersonaje.caminandoHasta !== null ? Math.sin(tiempoMs / 70) * 3 : 0;
-    ctx.fillStyle = "#1f2937";
-    ctx.fillRect(px + 6, py + 28 + paso, 5, 6);
-    ctx.fillRect(px + 17, py + 28 - paso, 5, 6);
-
+    // 8. Destello y partículas al completar misión
     if (animPersonaje.destello > 0) {
-        ctx.strokeStyle = "#fff3b0";
-        ctx.lineWidth = 3;
-        ctx.strokeRect(px - 4, py - 6, 36, 44);
-        ctx.fillStyle = "#ffd166";
-        ctx.fillRect(px - 10, py + 4, 5, 5);
-        ctx.fillRect(px + 33, py + 10, 5, 5);
+        if (animPersonaje.destello === 25) {
+            crearParticulas(px + 18, py + 16, 16);
+        }
+        ctx.strokeStyle = "rgba(255, 243, 176, 0.85)";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(px - 4, py - 4, 12 * escala + 8, 16 * escala + 8);
         animPersonaje.destello--;
     }
 
+    // Actualizar y dibujar partículas
+    for (let i = particulas.length - 1; i >= 0; i--) {
+        const p = particulas[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.18;
+        p.vida--;
+
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x, p.y, p.tam, p.tam);
+
+        if (p.vida <= 0) particulas.splice(i, 1);
+    }
+
+    // 9. Etiqueta de escena
     ctx.fillStyle = "#ffffff";
     ctx.font = "bold 13px Courier New";
     ctx.fillText(`Zona: ${obtenerRango(juego.nivel)} | Nivel ${juego.nivel}`, 12, 22);
 
     requestAnimationFrame(dibujarEscena);
 }
+
 
 document.getElementById("btn-descansar").addEventListener("click", () => {
     if (juego.energia >= juego.energiaMax) {
