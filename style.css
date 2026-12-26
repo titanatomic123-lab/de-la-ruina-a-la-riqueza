@@ -182,3 +182,107 @@ progress {
     background: #9e2a2b;
     transform: translateY(-1px);
 }
+
+.oculto {
+    display: none !important;
+}
+
+.cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.selector-modo {
+    display: flex;
+    gap: 8px;
+}
+
+.selector-modo button {
+    padding: 8px 14px;
+    border-radius: 6px;
+    border: 2px solid #ffd166;
+    background: #1b2845;
+    color: #f8f9fa;
+    font-family: "Courier New", monospace;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.selector-modo button.activo {
+    background: #2b9348;
+    color: #ffffff;
+}
+
+.survivor-hud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+    padding: 10px 14px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+    background: #102040;
+    border: 1px solid #ffd166;
+    color: #ffd166;
+}
+
+.survivor-escena {
+    display: grid;
+    grid-template-columns: 1fr 240px;
+    gap: 12px;
+    align-items: start;
+}
+
+#canvas-survivor {
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    border: 2px solid #ffd166;
+    background: #18202c;
+    image-rendering: pixelated;
+}
+
+.srv-tienda-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px;
+    border-radius: 8px;
+    background: rgba(10, 20, 45, 0.85);
+    border: 1px solid rgba(255, 209, 102, 0.45);
+}
+
+.srv-tienda-panel button {
+    width: 100%;
+    text-align: left;
+    padding: 8px 10px;
+    border-radius: 6px;
+    border: 1px solid #ffd166;
+    background: #243b6b;
+    color: #ffffff;
+    font-family: "Courier New", monospace;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.srv-tienda-panel button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.ayuda-controles {
+    margin-top: 8px;
+    font-size: 13px;
+    color: #cbd5e1;
+}
+
+@media (max-width: 820px) {
+    .survivor-escena {
+        grid-template-columns: 1fr;
+    }
+}
+

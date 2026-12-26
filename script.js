@@ -510,6 +510,274 @@ setInterval(() => {
     }
 }, 1000);
 
+
+// --- MODO SURVIVOR INTEGRADO ---
+const panelMisiones = document.getElementById("panel-misiones");
+const panelSurvivor = document.getElementById("panel-survivor");
+const btnModoMisiones = document.getElementById("modo-misiones");
+const btnModoSurvivor = document.getElementById("modo-survivor");
+const canvasSrv = document.getElementById("canvas-survivor");
+const ctxSrv = canvasSrv ? canvasSrv.getContext("2d") : null;
+
+const teclas = {};
+window.addEventListener("keydown", (e) => { teclas[e.key.toLowerCase()] = true; });
+window.addEventListener("keyup", (e) => { teclas[e.key.toLowerCase()] = false; });
+
+const mejorasSrv = [
+    { id: "dano", nombre: "Arma mejor (+8 daño)", base: 25, inc: 1.55 },
+    { id: "cadencia", nombre: "Disparo rápido (-12% cd)", base: 35, inc: 1.6 },
+    { id: "multi", nombre: "Proyectil extra", base: 90, inc: 2.1 },
+    { id: "iman", nombre: "Imán de monedas", base: 30, inc: 1.5 },
+    { id: "curar", nombre: "Curar +35 HP", base: 20, inc: 1.35 }
+];
+
+let srv = {
+    activo: false,
+    pausado: false,
+    dinero: 0,
+    oleada: 1,
+    kills: 0,
+    spawnTimer: 0,
+    shootTimer: 0,
+    jugador: { x: 380, y: 210, hp: 100, hpMax: 100, vel: 3.1, dano: 16, cooldown: 550, multi: 1, iman: 75, dir: 1 },
+    nivelesMejora: {},
+    enemigos: [],
+    balas: [],
+    monedas: []
+};
+
+function calcularRangoSurvivor(dinero) {
+    if (dinero >= 2500) return 5;
+    if (dinero >= 1000) return 4;
+    if (dinero >= 350) return 3;
+    if (dinero >= 100) return 2;
+    return 1;
+}
+
+function costoSrv(m) {
+    const n = srv.nivelesMejora[m.id] || 0;
+    return Math.floor(m.base * Math.pow(m.inc, n));
+}
+
+function renderTiendaSrv() {
+    const cont = document.getElementById("srv-lista-mejoras");
+    if (!cont) return;
+    cont.innerHTML = "";
+    mejorasSrv.forEach((m) => {
+        const costo = costoSrv(m);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const lv = srv.nivelesMejora[m.id] || 0;
+        btn.textContent = `${m.nombre} — $${costo} (Nv.${lv})`;
+        btn.disabled = srv.dinero < costo;
+        btn.onclick = () => {
+            if (srv.dinero < costo) return;
+            srv.dinero -= costo;
+            srv.nivelesMejora[m.id] = lv + 1;
+            if (m.id === "dano") srv.jugador.dano += 8;
+            if (m.id === "cadencia") srv.jugador.cooldown = Math.max(150, Math.floor(srv.jugador.cooldown * 0.88));
+            if (m.id === "multi") srv.jugador.multi = Math.min(5, srv.jugador.multi + 1);
+            if (m.id === "iman") srv.jugador.iman += 45;
+            if (m.id === "curar") srv.jugador.hp = Math.min(srv.jugador.hpMax, srv.jugador.hp + 35);
+            renderTiendaSrv();
+        };
+        cont.appendChild(btn);
+    });
+}
+
+function spawnEnemigoSrv() {
+    if (!canvasSrv) return;
+    const borde = Math.floor(Math.random() * 4);
+    let x = 0, y = 0;
+    if (borde === 0) { x = Math.random() * canvasSrv.width; y = -16; }
+    if (borde === 1) { x = canvasSrv.width + 16; y = Math.random() * canvasSrv.height; }
+    if (borde === 2) { x = Math.random() * canvasSrv.width; y = canvasSrv.height + 16; }
+    if (borde === 3) { x = -16; y = Math.random() * canvasSrv.height; }
+
+    srv.enemigos.push({
+        x, y,
+        hp: 24 + srv.oleada * 10,
+        vel: 1.05 + Math.min(1.6, srv.oleada * 0.08),
+        valor: 8 + srv.oleada * 4
+    });
+}
+
+function actualizarHudSrv() {
+    const rangoNum = calcularRangoSurvivor(srv.dinero);
+    document.getElementById("srv-dinero").textContent = srv.dinero;
+    document.getElementById("srv-hp").textContent = `${Math.max(0, Math.ceil(srv.jugador.hp))}/${srv.jugador.hpMax}`;
+    document.getElementById("srv-oleada").textContent = srv.oleada;
+    document.getElementById("srv-rango").textContent = `${rangoNum} - ${obtenerRango(rangoNum)}`;
+}
+
+function loopSurvivor(dtMs) {
+    if (!srv.activo || !ctxSrv) return;
+
+    if (!srv.pausado) {
+        const j = srv.jugador;
+        let dx = 0, dy = 0;
+        if (teclas["w"] || teclas["arrowup"]) dy -= 1;
+        if (teclas["s"] || teclas["arrowdown"]) dy += 1;
+        if (teclas["a"] || teclas["arrowleft"]) dx -= 1;
+        if (teclas["d"] || teclas["arrowright"]) dx += 1;
+
+        if (dx !== 0 || dy !== 0) {
+            const len = Math.hypot(dx, dy);
+            j.x = Math.max(24, Math.min(canvasSrv.width - 24, j.x + (dx / len) * j.vel));
+            j.y = Math.max(24, Math.min(canvasSrv.height - 24, j.y + (dy / len) * j.vel));
+            if (dx !== 0) j.dir = dx < 0 ? -1 : 1;
+        }
+
+        srv.spawnTimer += 16;
+        if (srv.spawnTimer >= Math.max(420, 1300 - srv.oleada * 70)) {
+            srv.spawnTimer = 0;
+            spawnEnemigoSrv();
+        }
+
+        srv.shootTimer += 16;
+        if (srv.shootTimer >= j.cooldown && srv.enemigos.length > 0) {
+            srv.shootTimer = 0;
+            let cercano = srv.enemigos[0];
+            let mejorDist = Math.hypot(cercano.x - j.x, cercano.y - j.y);
+            for (const e of srv.enemigos) {
+                const d = Math.hypot(e.x - j.x, e.y - j.y);
+                if (d < mejorDist) { mejorDist = d; cercano = e; }
+            }
+            const baseAng = Math.atan2(cercano.y - j.y, cercano.x - j.x);
+            for (let i = 0; i < j.multi; i++) {
+                const offset = (i - (j.multi - 1) / 2) * 0.16;
+                srv.balas.push({
+                    x: j.x, y: j.y,
+                    vx: Math.cos(baseAng + offset) * 6.5,
+                    vy: Math.sin(baseAng + offset) * 6.5,
+                    vida: 65
+                });
+            }
+        }
+
+        for (let i = srv.balas.length - 1; i >= 0; i--) {
+            const b = srv.balas[i];
+            b.x += b.vx; b.y += b.vy; b.vida--;
+            let golpeo = false;
+            for (let k = srv.enemigos.length - 1; k >= 0; k--) {
+                const e = srv.enemigos[k];
+                if (Math.hypot(e.x - b.x, e.y - b.y) < 18) {
+                    e.hp -= j.dano;
+                    golpeo = true;
+                    if (e.hp <= 0) {
+                        srv.monedas.push({ x: e.x, y: e.y, valor: e.valor });
+                        srv.enemigos.splice(k, 1);
+                        srv.kills++;
+                        srv.oleada = 1 + Math.floor(srv.kills / 10);
+                    }
+                    break;
+                }
+            }
+            if (golpeo || b.vida <= 0) srv.balas.splice(i, 1);
+        }
+
+        for (let i = srv.enemigos.length - 1; i >= 0; i--) {
+            const e = srv.enemigos[i];
+            const ang = Math.atan2(j.y - e.y, j.x - e.x);
+            e.x += Math.cos(ang) * e.vel;
+            e.y += Math.sin(ang) * e.vel;
+            if (Math.hypot(j.x - e.x, j.y - e.y) < 22) {
+                j.hp -= 0.35;
+                if (j.hp <= 0) {
+                    j.hp = j.hpMax;
+                    j.x = canvasSrv.width / 2;
+                    j.y = canvasSrv.height / 2;
+                    srv.enemigos = [];
+                    mostrarMensaje("Te tumbaron en el Modo Survivor. ¡Reagrupaste en el centro!");
+                }
+            }
+        }
+
+        for (let i = srv.monedas.length - 1; i >= 0; i--) {
+            const m = srv.monedas[i];
+            const dist = Math.hypot(j.x - m.x, j.y - m.y);
+            if (dist < j.iman) {
+                const ang = Math.atan2(j.y - m.y, j.x - m.x);
+                m.x += Math.cos(ang) * 5.2;
+                m.y += Math.sin(ang) * 5.2;
+            }
+            if (dist < 20) {
+                srv.dinero += m.valor;
+                srv.monedas.splice(i, 1);
+                renderTiendaSrv();
+            }
+        }
+    }
+
+    ctxSrv.fillStyle = "#18202c";
+    ctxSrv.fillRect(0, 0, canvasSrv.width, canvasSrv.height);
+
+    for (const m of srv.monedas) {
+        ctxSrv.fillStyle = "#ffd166";
+        ctxSrv.fillRect(m.x - 5, m.y - 5, 10, 10);
+    }
+
+    for (const e of srv.enemigos) {
+        ctxSrv.fillStyle = "#e63946";
+        ctxSrv.fillRect(e.x - 10, e.y - 10, 20, 20);
+    }
+
+    ctxSrv.fillStyle = "#90e0ef";
+    for (const b of srv.balas) {
+        ctxSrv.fillRect(b.x - 4, b.y - 4, 8, 8);
+    }
+
+    const rangoVisual = calcularRangoSurvivor(srv.dinero);
+    const paletaSrv = obtenerPaletaPorNivel(rangoVisual);
+    const moviendo = teclas["w"] || teclas["a"] || teclas["s"] || teclas["d"] ||
+        teclas["arrowup"] || teclas["arrowdown"] || teclas["arrowleft"] || teclas["arrowright"];
+    const frameSrv = moviendo && Math.floor(dtMs / 140) % 2 === 0 ? SPRITE_WALK : SPRITE_IDLE;
+
+    // Reutiliza ctx del canvas principal temporalmente para dibujar sprite con misma función
+    const ctxAnterior = window.ctx;
+    dibujarSpriteEnContexto(ctxSrv, frameSrv, srv.jugador.x - 18, srv.jugador.y - 24, 3, paletaSrv, srv.jugador.dir < 0);
+    void ctxAnterior;
+
+    actualizarHudSrv();
+    requestAnimationFrame(loopSurvivor);
+}
+
+function dibujarSpriteEnContexto(targetCtx, matriz, x, y, escala, paleta, mirarIzquierda) {
+    for (let fila = 0; fila < matriz.length; fila++) {
+        for (let col = 0; col < matriz[fila].length; col++) {
+            const letra = matriz[fila][col];
+            if (letra === ".") continue;
+            targetCtx.fillStyle = paleta[letra] || "#ffffff";
+            const drawCol = mirarIzquierda ? matriz[fila].length - 1 - col : col;
+            targetCtx.fillRect(Math.round(x + drawCol * escala), Math.round(y + fila * escala), escala, escala);
+        }
+    }
+}
+
+btnModoMisiones?.addEventListener("click", () => {
+    srv.activo = false;
+    panelSurvivor?.classList.add("oculto");
+    panelMisiones?.classList.remove("oculto");
+    btnModoMisiones.classList.add("activo");
+    btnModoSurvivor?.classList.remove("activo");
+});
+
+btnModoSurvivor?.addEventListener("click", () => {
+    srv.activo = true;
+    panelMisiones?.classList.add("oculto");
+    panelSurvivor?.classList.remove("oculto");
+    btnModoSurvivor.classList.add("activo");
+    btnModoMisiones?.classList.remove("activo");
+    renderTiendaSrv();
+    requestAnimationFrame(loopSurvivor);
+});
+
+document.getElementById("srv-pausa")?.addEventListener("click", () => {
+    srv.pausado = !srv.pausado;
+    mostrarMensaje(srv.pausado ? "Modo Survivor en pausa." : "Modo Survivor reanudado.");
+});
+
+
 cargarJuego();
 actualizarPantalla();
 requestAnimationFrame(dibujarEscena);
