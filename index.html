@@ -7,41 +7,58 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <h1>De la Ruina a la Riqueza</h1>
+    <main class="contenedor-juego">
+        <header class="cabecera">
+            <h1>De la Ruina a la Riqueza</h1>
+            <nav class="selector-modo" aria-label="Modo de juego">
+                <button id="modo-misiones" type="button" class="activo">Modo Misiones</button>
+                <button id="modo-survivor" type="button">Modo Survivor</button>
+            </nav>
+        </header>
 
-    <!-- Escena animada tipo RPG retro -->
-    <canvas id="escena-juego" width="680" height="170"></canvas>
+        <section id="panel-misiones">
+            <canvas id="escena-juego" width="700" height="170"></canvas>
 
-    <!-- Panel de Estado -->
-    <div class="panel">
-        <p><strong>Dinero:</strong> $<span id="dinero">0</span> | <strong>Ingresos automáticos:</strong> $<span id="pasivo">0</span>/seg</p>
-        <p><strong>Nivel:</strong> <span id="nivel">1</span> - <span id="rango">En la ruina</span></p>
-        <p>
-            <strong>Energía:</strong> <span id="energia">100</span>/<span id="energia-max">100</span>
-            <progress id="barra-energia" value="100" max="100"></progress>
-            <button id="btn-descansar">Descansar (+Energía gratis)</button>
-        </p>
-        <p><strong>Misiones completadas:</strong> <span id="misiones-completadas">0</span></p>
-    </div>
+            <section class="panel hud-panel">
+                <p>Dinero: $<span id="dinero">0</span> | Ingresos automáticos: $<span id="pasivo">0</span>/seg</p>
+                <p>Nivel: <span id="nivel">1</span> - <span id="rango">En la ruina</span></p>
+                <p>
+                    Energía: <span id="energia">100</span>/<span id="energia-max">100</span>
+                    <progress id="barra-energia" max="100" value="100"></progress>
+                    <button id="btn-descansar" type="button">Descansar (+Energía gratis)</button>
+                </p>
+                <p>Misiones completadas: <span id="misiones-completadas">0</span></p>
+            </section>
 
-    <hr>
+            <h2>Misiones disponibles</h2>
+            <div id="lista-misiones"></div>
 
-    <!-- Lista de Misiones -->
-    <h2>Misiones disponibles</h2>
-    <div id="lista-misiones"></div>
+            <h2>Tienda de mejoras e inversiones</h2>
+            <div id="lista-tienda"></div>
+        </section>
 
-    <hr>
+        <section id="panel-survivor" class="oculto">
+            <div class="survivor-hud">
+                <span>$ <strong id="srv-dinero">0</strong></span>
+                <span>HP <strong id="srv-hp">100/100</strong></span>
+                <span>Oleada <strong id="srv-oleada">1</strong></span>
+                <span>Rango <strong id="srv-rango">1 - En la ruina</strong></span>
+                <button id="srv-pausa" type="button">Pausa / Tienda</button>
+            </div>
 
-    <!-- Tienda de Mejoras e Inversiones -->
-    <h2>Tienda de mejoras e inversiones</h2>
-    <div id="lista-tienda"></div>
+            <div class="survivor-escena">
+                <canvas id="canvas-survivor" width="760" height="420"></canvas>
+                <aside id="srv-tienda" class="srv-tienda-panel">
+                    <h3>Mejoras rápidas</h3>
+                    <div id="srv-lista-mejoras"></div>
+                </aside>
+            </div>
+            <p class="ayuda-controles">Muévete con <strong>WASD</strong> o <strong>Flechas</strong>. Tu personaje ataca solo y recoge monedas.</p>
+        </section>
 
-    <hr>
-
-    <!-- Mensajes de lo que va pasando -->
-    <p><strong>Última acción:</strong> <span id="mensaje">¡Empieza trabajando para salir de la ruina!</span></p>
-
-    <button id="btn-reiniciar">Reiniciar progreso</button>
+        <p id="mensaje">Última acción: ¡Empieza trabajando para salir de la ruina!</p>
+        <button id="btn-reiniciar" type="button">Reiniciar progreso</button>
+    </main>
 
     <script src="script.js"></script>
 </body>

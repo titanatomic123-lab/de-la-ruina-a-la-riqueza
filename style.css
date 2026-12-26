@@ -2,14 +2,14 @@ body {
     font-family: "Courier New", Courier, monospace;
     background-color: #182232;
     color: #f4f7fb;
-    max-width: 740px;
+    max-width: 1020px;
     margin: 20px auto;
     padding: 16px;
     border: 4px solid #f2c94c;
     border-radius: 8px;
 }
 
-h1, h2 {
+h1, h2, h3 {
     color: #ffd166;
     text-shadow: 2px 2px #0b1018;
     margin-top: 8px;
@@ -213,8 +213,10 @@ progress {
 }
 
 .selector-modo button.activo {
-    background: #2b9348;
+    background: linear-gradient(180deg, #2b9348 0%, #1b6b33 100%);
+    border-color: #fff3b0;
     color: #ffffff;
+    box-shadow: 0 0 10px rgba(255, 209, 102, 0.35);
 }
 
 .survivor-hud {
@@ -228,6 +230,10 @@ progress {
     background: #102040;
     border: 1px solid #ffd166;
     color: #ffd166;
+}
+
+.survivor-hud strong {
+    color: #ffffff;
 }
 
 .survivor-escena {
@@ -285,4 +291,3 @@ progress {
         grid-template-columns: 1fr;
     }
 }
-

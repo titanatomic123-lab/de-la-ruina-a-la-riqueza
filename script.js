@@ -325,7 +325,6 @@ function obtenerPaletaPorNivel(nivel) {
     if (nivel === 4) {
         return { H: "#2c1810", S: "#f1c27d", E: "#111827", T: "#7c3aed", B: "#fbbf24", P: "#111827", F: "#78350f" };
     }
-    // Nivel 5: Magnate (traje oscuro + detalles dorados + cabello/corona brillante)
     return { H: "#fbbf24", S: "#f1c27d", E: "#111827", T: "#1e1b4b", B: "#ffd166", P: "#0f172a", F: "#b45309" };
 }
 
@@ -353,7 +352,6 @@ function dibujarEscena(tiempoMs = 0) {
     const h = canvas.height;
     const sueloY = 128;
 
-    // 1. Cielo según nivel
     if (juego.nivel <= 2) {
         ctx.fillStyle = "#2e3440";
     } else if (juego.nivel <= 4) {
@@ -363,7 +361,6 @@ function dibujarEscena(tiempoMs = 0) {
     }
     ctx.fillRect(0, 0, w, sueloY);
 
-    // 2. Nubes / estrellas moviéndose lento
     ctx.fillStyle = juego.nivel >= 5 ? "#fde68a" : "rgba(255,255,255,0.18)";
     for (let i = 0; i < 4; i++) {
         const nubeX = ((i * 180 + tiempoMs * 0.02) % (w + 60)) - 30;
@@ -372,21 +369,17 @@ function dibujarEscena(tiempoMs = 0) {
         ctx.fillRect(nubeX + 8, nubeY - 6, 20, 6);
     }
 
-    // 3. Fondo (edificios/árboles que mejoran con el nivel)
     for (let x = 25; x < w; x += 105) {
         if (juego.nivel <= 2) {
-            // Postes/cajas simples en ruina
             ctx.fillStyle = "#434c5e";
             ctx.fillRect(x, sueloY - 24, 24, 24);
         } else if (juego.nivel <= 4) {
-            // Árboles pixelados
             ctx.fillStyle = "#5c3d2e";
             ctx.fillRect(x + 10, sueloY - 18, 8, 18);
             ctx.fillStyle = "#2d6a4f";
             ctx.fillRect(x, sueloY - 36, 28, 18);
             ctx.fillRect(x + 4, sueloY - 44, 20, 8);
         } else {
-            // Pilares dorados de magnate
             ctx.fillStyle = "#b45309";
             ctx.fillRect(x, sueloY - 42, 22, 42);
             ctx.fillStyle = "#ffd166";
@@ -395,13 +388,11 @@ function dibujarEscena(tiempoMs = 0) {
         }
     }
 
-    // 4. Suelo con pasto/borde superior
     ctx.fillStyle = juego.nivel >= 3 ? "#40916c" : "#6c584c";
     ctx.fillRect(0, sueloY, w, 6);
     ctx.fillStyle = juego.nivel >= 3 ? "#2d6a4f" : "#4a3f35";
     ctx.fillRect(0, sueloY + 6, w, h - sueloY - 6);
 
-    // 5. Movimiento del personaje
     const caminando = animPersonaje.caminandoHasta !== null;
     if (caminando) {
         const diff = animPersonaje.caminandoHasta - animPersonaje.x;
@@ -413,24 +404,21 @@ function dibujarEscena(tiempoMs = 0) {
         }
     }
 
-    const escala = 3; // 12x16 píxeles * 3 = 36x48 px
+    const escala = 3;
     const respiracion = caminando ? Math.abs(Math.sin(tiempoMs / 90)) * 3 : Math.sin(tiempoMs / 260) * 1.5;
     const px = animPersonaje.x;
     const py = sueloY - (16 * escala) + 4 - respiracion;
 
-    // 6. Sombra suave bajo los pies
     ctx.fillStyle = "rgba(0,0,0,0.38)";
     ctx.beginPath();
     ctx.ellipse(px + 18, sueloY + 4, 15, 5, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // 7. Dibujar sprite pixel-art (alterna frame si camina)
     const usarWalk = caminando && Math.floor(tiempoMs / 130) % 2 === 0;
     const spriteActual = usarWalk ? SPRITE_WALK : SPRITE_IDLE;
     const paleta = obtenerPaletaPorNivel(juego.nivel);
     dibujarSprite(spriteActual, px, py, escala, paleta, animPersonaje.dir < 0);
 
-    // 8. Destello y partículas al completar misión
     if (animPersonaje.destello > 0) {
         if (animPersonaje.destello === 25) {
             crearParticulas(px + 18, py + 16, 16);
@@ -441,7 +429,6 @@ function dibujarEscena(tiempoMs = 0) {
         animPersonaje.destello--;
     }
 
-    // Actualizar y dibujar partículas
     for (let i = particulas.length - 1; i >= 0; i--) {
         const p = particulas[i];
         p.x += p.vx;
@@ -455,14 +442,12 @@ function dibujarEscena(tiempoMs = 0) {
         if (p.vida <= 0) particulas.splice(i, 1);
     }
 
-    // 9. Etiqueta de escena
     ctx.fillStyle = "#ffffff";
     ctx.font = "bold 13px Courier New";
     ctx.fillText(`Zona: ${obtenerRango(juego.nivel)} | Nivel ${juego.nivel}`, 12, 22);
 
     requestAnimationFrame(dibujarEscena);
 }
-
 
 document.getElementById("btn-descansar").addEventListener("click", () => {
     if (juego.energia >= juego.energiaMax) {
@@ -510,7 +495,6 @@ setInterval(() => {
     }
 }, 1000);
 
-
 // --- MODO SURVIVOR INTEGRADO ---
 const panelMisiones = document.getElementById("panel-misiones");
 const panelSurvivor = document.getElementById("panel-survivor");
@@ -545,6 +529,8 @@ let srv = {
     balas: [],
     monedas: []
 };
+
+let srvLoopId = null;
 
 function calcularRangoSurvivor(dinero) {
     if (dinero >= 2500) return 5;
@@ -610,8 +596,23 @@ function actualizarHudSrv() {
     document.getElementById("srv-rango").textContent = `${rangoNum} - ${obtenerRango(rangoNum)}`;
 }
 
+function dibujarSpriteEnContexto(targetCtx, matriz, x, y, escala, paleta, mirarIzquierda) {
+    for (let fila = 0; fila < matriz.length; fila++) {
+        for (let col = 0; col < matriz[fila].length; col++) {
+            const letra = matriz[fila][col];
+            if (letra === ".") continue;
+            targetCtx.fillStyle = paleta[letra] || "#ffffff";
+            const drawCol = mirarIzquierda ? matriz[fila].length - 1 - col : col;
+            targetCtx.fillRect(Math.round(x + drawCol * escala), Math.round(y + fila * escala), escala, escala);
+        }
+    }
+}
+
 function loopSurvivor(dtMs) {
-    if (!srv.activo || !ctxSrv) return;
+    if (!srv.activo || !ctxSrv) {
+        srvLoopId = null;
+        return;
+    }
 
     if (!srv.pausado) {
         const j = srv.jugador;
@@ -733,29 +734,18 @@ function loopSurvivor(dtMs) {
         teclas["arrowup"] || teclas["arrowdown"] || teclas["arrowleft"] || teclas["arrowright"];
     const frameSrv = moviendo && Math.floor(dtMs / 140) % 2 === 0 ? SPRITE_WALK : SPRITE_IDLE;
 
-    // Reutiliza ctx del canvas principal temporalmente para dibujar sprite con misma función
-    const ctxAnterior = window.ctx;
     dibujarSpriteEnContexto(ctxSrv, frameSrv, srv.jugador.x - 18, srv.jugador.y - 24, 3, paletaSrv, srv.jugador.dir < 0);
-    void ctxAnterior;
 
     actualizarHudSrv();
-    requestAnimationFrame(loopSurvivor);
-}
-
-function dibujarSpriteEnContexto(targetCtx, matriz, x, y, escala, paleta, mirarIzquierda) {
-    for (let fila = 0; fila < matriz.length; fila++) {
-        for (let col = 0; col < matriz[fila].length; col++) {
-            const letra = matriz[fila][col];
-            if (letra === ".") continue;
-            targetCtx.fillStyle = paleta[letra] || "#ffffff";
-            const drawCol = mirarIzquierda ? matriz[fila].length - 1 - col : col;
-            targetCtx.fillRect(Math.round(x + drawCol * escala), Math.round(y + fila * escala), escala, escala);
-        }
-    }
+    srvLoopId = requestAnimationFrame(loopSurvivor);
 }
 
 btnModoMisiones?.addEventListener("click", () => {
     srv.activo = false;
+    if (srvLoopId !== null) {
+        cancelAnimationFrame(srvLoopId);
+        srvLoopId = null;
+    }
     panelSurvivor?.classList.add("oculto");
     panelMisiones?.classList.remove("oculto");
     btnModoMisiones.classList.add("activo");
@@ -769,14 +759,15 @@ btnModoSurvivor?.addEventListener("click", () => {
     btnModoSurvivor.classList.add("activo");
     btnModoMisiones?.classList.remove("activo");
     renderTiendaSrv();
-    requestAnimationFrame(loopSurvivor);
+    if (srvLoopId === null) {
+        srvLoopId = requestAnimationFrame(loopSurvivor);
+    }
 });
 
 document.getElementById("srv-pausa")?.addEventListener("click", () => {
     srv.pausado = !srv.pausado;
     mostrarMensaje(srv.pausado ? "Modo Survivor en pausa." : "Modo Survivor reanudado.");
 });
-
 
 cargarJuego();
 actualizarPantalla();
