@@ -1,65 +1,320 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101827">
+
     <title>De la Ruina a la Riqueza</title>
+
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
-    <main class="contenedor-juego">
-        <header class="cabecera">
-            <h1>De la Ruina a la Riqueza</h1>
-            <nav class="selector-modo" aria-label="Modo de juego">
-                <button id="modo-misiones" type="button" class="activo">Modo Misiones</button>
-                <button id="modo-survivor" type="button">Modo Survivor</button>
-            </nav>
-        </header>
 
+<div class="app-container">
+
+    <!-- ENCABEZADO -->
+    <header class="cabecera">
+
+        <div class="marca">
+            <div class="marca-icono">💰</div>
+
+            <div>
+                <h1>De la Ruina a la Riqueza</h1>
+                <p>Tu historia comienza desde cero.</p>
+            </div>
+        </div>
+
+        <nav class="selector-modo" aria-label="Modo de juego">
+
+            <button id="modo-misiones"
+                    type="button"
+                    class="activo">
+                🏙️ Misiones
+            </button>
+
+            <button id="modo-survivor" type="button">
+                ⚔️ Survivor
+            </button>
+
+        </nav>
+
+    </header>
+
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main>
+
+        <!-- MODO MISIONES -->
         <section id="panel-misiones">
-            <canvas id="escena-juego" width="700" height="170"></canvas>
 
-            <section class="panel hud-panel">
-                <p>Dinero: $<span id="dinero">0</span> | Ingresos automáticos: $<span id="pasivo">0</span>/seg</p>
-                <p>Nivel: <span id="nivel">1</span> - <span id="rango">En la ruina</span></p>
-                <p>
-                    Energía: <span id="energia">100</span>/<span id="energia-max">100</span>
-                    <progress id="barra-energia" max="100" value="100"></progress>
-                    <button id="btn-descansar" type="button">Descansar (+Energía gratis)</button>
-                </p>
-                <p>Misiones completadas: <span id="misiones-completadas">0</span></p>
+            <div class="bienvenida">
+                <div>
+                    <span class="etiqueta">TU NUEVA VIDA</span>
+                    <h2>Construye tu propio futuro</h2>
+                    <p>
+                        Trabaja, ahorra, invierte y conviértete
+                        en una persona millonaria.
+                    </p>
+                </div>
+
+                <div class="bienvenida-icono">🏙️</div>
+            </div>
+
+
+            <!-- ESCENARIO -->
+            <section class="escenario-panel">
+
+                <div class="seccion-titulo">
+                    <div>
+                        <span class="etiqueta">TU ENTORNO</span>
+                        <h2>La ciudad</h2>
+                    </div>
+
+                    <span class="estado-ciudad">
+                        ● Mundo activo
+                    </span>
+                </div>
+
+                <canvas
+                    id="escena-juego"
+                    width="700"
+                    height="170">
+                </canvas>
+
             </section>
 
-            <h2>Misiones disponibles</h2>
-            <div id="lista-misiones"></div>
 
-            <h2>Tienda de mejoras e inversiones</h2>
-            <div id="lista-tienda"></div>
+            <!-- ESTADÍSTICAS -->
+            <section class="estadisticas">
+
+                <article class="estadistica tarjeta-dinero">
+                    <span class="estadistica-icono">💰</span>
+                    <div>
+                        <p>Dinero disponible</p>
+                        <strong>$<span id="dinero">0</span></strong>
+                    </div>
+                </article>
+
+                <article class="estadistica">
+                    <span class="estadistica-icono">📈</span>
+                    <div>
+                        <p>Ingresos automáticos</p>
+                        <strong>$<span id="pasivo">0</span>/seg</strong>
+                    </div>
+                </article>
+
+                <article class="estadistica">
+                    <span class="estadistica-icono">⭐</span>
+                    <div>
+                        <p>Nivel actual</p>
+                        <strong><span id="nivel">1</span></strong>
+                        <small id="rango">En la ruina</small>
+                    </div>
+                </article>
+
+                <article class="estadistica">
+                    <span class="estadistica-icono">🏆</span>
+                    <div>
+                        <p>Misiones completadas</p>
+                        <strong><span id="misiones-completadas">0</span></strong>
+                    </div>
+                </article>
+
+            </section>
+
+
+            <!-- ENERGÍA -->
+            <section class="panel energia-panel">
+
+                <div class="energia-info">
+                    <div>
+                        <span class="etiqueta">ESTADO DEL JUGADOR</span>
+                        <h3>⚡ Energía</h3>
+                    </div>
+
+                    <strong>
+                        <span id="energia">100</span> /
+                        <span id="energia-max">100</span>
+                    </strong>
+                </div>
+
+                <progress
+                    id="barra-energia"
+                    max="100"
+                    value="100">
+                </progress>
+
+                <button id="btn-descansar" type="button">
+                    🛌 Descansar y recuperar energía
+                </button>
+
+            </section>
+
+
+            <!-- MISIONES -->
+            <section class="contenido-seccion">
+
+                <div class="seccion-titulo">
+                    <div>
+                        <span class="etiqueta">GANA DINERO</span>
+                        <h2>Misiones disponibles</h2>
+                    </div>
+                </div>
+
+                <p class="descripcion-seccion">
+                    Elige un trabajo, utiliza tu energía y consigue
+                    recompensas para mejorar tu vida.
+                </p>
+
+                <div id="lista-misiones"></div>
+
+            </section>
+
+
+            <!-- TIENDA -->
+            <section class="contenido-seccion">
+
+                <div class="seccion-titulo">
+                    <div>
+                        <span class="etiqueta">INVIERTE EN TI</span>
+                        <h2>Tienda y mejoras</h2>
+                    </div>
+
+                    <span class="estado-ciudad">🛒 Mejoras</span>
+                </div>
+
+                <p class="descripcion-seccion">
+                    Compra artículos y herramientas para aumentar
+                    tus posibilidades de progresar.
+                </p>
+
+                <div id="lista-tienda"></div>
+
+            </section>
+
         </section>
 
+
+        <!-- MODO SURVIVOR -->
         <section id="panel-survivor" class="oculto">
-            <div class="survivor-hud">
-                <span>$ <strong id="srv-dinero">0</strong></span>
-                <span>HP <strong id="srv-hp">100/100</strong></span>
-                <span>Oleada <strong id="srv-oleada">1</strong></span>
-                <span>Rango <strong id="srv-rango">1 - En la ruina</strong></span>
-                <button id="srv-pausa" type="button">Pausa / Tienda</button>
+
+            <div class="bienvenida">
+                <div>
+                    <span class="etiqueta">MODO SUPERVIVENCIA</span>
+                    <h2>Sobrevive y consigue riquezas</h2>
+                    <p>
+                        Derrota enemigos, recoge monedas y
+                        mejora tus habilidades.
+                    </p>
+                </div>
+
+                <div class="bienvenida-icono">⚔️</div>
             </div>
 
-            <div class="survivor-escena">
-                <canvas id="canvas-survivor" width="760" height="420"></canvas>
-                <aside id="srv-tienda" class="srv-tienda-panel">
-                    <h3>Mejoras rápidas</h3>
-                    <div id="srv-lista-mejoras"></div>
-                </aside>
+
+            <!-- HUD SURVIVOR -->
+            <div class="survivor-hud">
+
+                <div>
+                    <span>💰 Dinero</span>
+                    <strong>$<span id="srv-dinero">0</span></strong>
+                </div>
+
+                <div>
+                    <span>❤️ Salud</span>
+                    <strong id="srv-hp">100/100</strong>
+                </div>
+
+                <div>
+                    <span>🌊 Oleada</span>
+                    <strong id="srv-oleada">1</strong>
+                </div>
+
+                <div>
+                    <span>🏆 Rango</span>
+                    <strong id="srv-rango">1 - En la ruina</strong>
+                </div>
+
+                <button id="srv-pausa" type="button">
+                    ⏸ Pausar
+                </button>
+
             </div>
-            <p class="ayuda-controles">Muévete con <strong>WASD</strong> o <strong>Flechas</strong>. Tu personaje ataca solo y recoge monedas.</p>
+
+
+            <!-- CAMPO DE BATALLA -->
+            <div class="survivor-escena">
+
+                <div class="campo-batalla">
+
+                    <div class="campo-etiqueta">
+                        CAMPO DE BATALLA
+                    </div>
+
+                    <canvas
+                        id="canvas-survivor"
+                        width="760"
+                        height="420">
+                    </canvas>
+
+                </div>
+
+
+                <!-- MEJORAS -->
+                <aside id="srv-tienda" class="srv-tienda-panel">
+
+                    <span class="etiqueta">PERSONALIZACIÓN</span>
+                    <h3>⚡ Mejoras rápidas</h3>
+
+                    <div id="srv-lista-mejoras"></div>
+
+                </aside>
+
+            </div>
+
+            <div class="controles-info">
+                <span>⌨️ CONTROLES</span>
+                <p>
+                    Muévete con <strong>WASD</strong> o
+                    <strong>Flechas</strong>. Tu personaje ataca
+                    automáticamente y recoge monedas.
+                </p>
+            </div>
+
         </section>
 
-        <p id="mensaje">Última acción: ¡Empieza trabajando para salir de la ruina!</p>
-        <button id="btn-reiniciar" type="button">Reiniciar progreso</button>
+
+        <!-- MENSAJES -->
+        <section class="notificacion-panel">
+
+            <span>📢</span>
+
+            <p id="mensaje">
+                ¡Empieza trabajando para salir de la ruina!
+            </p>
+
+        </section>
+
     </main>
 
-    <script src="script.js"></script>
+
+    <!-- PIE -->
+    <footer class="pie-pagina">
+
+        <span>DE LA RUINA A LA RIQUEZA</span>
+
+        <button id="btn-reiniciar" type="button">
+            ↻ Reiniciar progreso
+        </button>
+
+    </footer>
+
+</div>
+
+<script src="script.js"></script>
+
 </body>
 </html>

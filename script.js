@@ -9,13 +9,65 @@ let juego = {
     mejorasCompradas: {}
 };
 
+
 const misiones = [
-    { id: 1, nombre: "Juntar y vender latas", ganancia: 15, nivelReq: 1, duracion: 2, costoEnergia: 10 },
-    { id: 2, nombre: "Lavar el carro del vecino", ganancia: 50, nivelReq: 1, duracion: 4, costoEnergia: 20 },
-    { id: 3, nombre: "Hacer mandados y entregas", ganancia: 120, nivelReq: 2, duracion: 5, costoEnergia: 25 },
-    { id: 4, nombre: "Vender comida en el tianguis", ganancia: 350, nivelReq: 3, duracion: 7, costoEnergia: 35 },
-    { id: 5, nombre: "Abrir un pequeño puesto", ganancia: 900, nivelReq: 4, duracion: 10, costoEnergia: 45 }
+    {
+        id: 1,
+        nombre: "Juntar y vender latas",
+        descripcion: "Recorre las calles del barrio y recolecta latas para venderlas.",
+        icono: "🥫",
+        dificultad: "Fácil",
+        ganancia: 15,
+        nivelReq: 1,
+        duracion: 2,
+        costoEnergia: 10
+    },
+    {
+        id: 2,
+        nombre: "Lavar el carro del vecino",
+        descripcion: "Limpia un automóvil y gana dinero ayudando a tus vecinos.",
+        icono: "🚗",
+        dificultad: "Fácil",
+        ganancia: 50,
+        nivelReq: 1,
+        duracion: 4,
+        costoEnergia: 20
+    },
+    {
+        id: 3,
+        nombre: "Hacer mandados y entregas",
+        descripcion: "Realiza encargos y entrega productos por diferentes lugares.",
+        icono: "📦",
+        dificultad: "Media",
+        ganancia: 120,
+        nivelReq: 2,
+        duracion: 5,
+        costoEnergia: 25
+    },
+    {
+        id: 4,
+        nombre: "Vender comida en el tianguis",
+        descripcion: "Prepara tu puesto y vende comida para conseguir mejores ganancias.",
+        icono: "🌮",
+        dificultad: "Difícil",
+        ganancia: 350,
+        nivelReq: 3,
+        duracion: 7,
+        costoEnergia: 35
+    },
+    {
+        id: 5,
+        nombre: "Abrir un pequeño puesto",
+        descripcion: "Administra tu propio puesto y da un paso hacia tu independencia económica.",
+        icono: "🏪",
+        dificultad: "Experto",
+        ganancia: 900,
+        nivelReq: 4,
+        duracion: 10,
+        costoEnergia: 45
+    }
 ];
+
 
 const tienda = [
     { id: "cafe", nombre: "Taza de café (+30 energía ahora)", costoBase: 20, tipo: "consumible", valor: 30, incremento: 1 },
@@ -198,46 +250,82 @@ function actualizarEstado() {
 function actualizarPantalla() {
     actualizarEstado();
 
-    const contenedorMisiones = document.getElementById("lista-misiones");
-    contenedorMisiones.innerHTML = "";
+    
+const contenedorMisiones = document.getElementById("lista-misiones");
+contenedorMisiones.innerHTML = "";
 
-    misiones.forEach(mision => {
-        const div = document.createElement("div");
-        const boton = document.createElement("button");
-        const gananciaEst = Math.floor(mision.ganancia * juego.multiplicador);
+misiones.forEach(mision => {
 
-        if (juego.nivel >= mision.nivelReq) {
-            const enCurso = Boolean(misionesActivas[mision.id]);
-            boton.textContent = enCurso
-                ? `Haciendo: ${mision.nombre}...`
-                : `${mision.nombre} (+$${gananciaEst} | -${mision.costoEnergia} energía | ${mision.duracion}s)`;
-            boton.disabled = enCurso || juego.energia < mision.costoEnergia;
-            boton.onclick = () => iniciarMision(mision.id);
+    const disponible = juego.nivel >= mision.nivelReq;
+    const enCurso = Boolean(misionesActivas[mision.id]);
+    const gananciaEst = Math.floor(
+        mision.ganancia * juego.multiplicador
+    );
 
-            const barra = document.createElement("progress");
-            barra.id = `progreso-${mision.id}`;
-            barra.max = 100;
-            barra.value = 0;
+    const tarjeta = document.createElement("article");
+    tarjeta.className = `tarjeta-mision ${disponible ? "" : "mision-bloqueada"}`;
 
-            const tiempo = document.createElement("span");
-            tiempo.id = `tiempo-${mision.id}`;
-            tiempo.textContent = enCurso ? `${mision.duracion}s` : "";
+    tarjeta.innerHTML = `
+        <div class="mision-icono">${mision.icono}</div>
 
-            div.appendChild(boton);
-            div.appendChild(document.createTextNode(" "));
-            div.appendChild(barra);
-            div.appendChild(document.createTextNode(" "));
-            div.appendChild(tiempo);
-        } else {
-            boton.textContent = `Bloqueada: ${mision.nombre} (Requiere Nivel ${mision.nivelReq})`;
-            boton.disabled = true;
-            div.appendChild(boton);
-        }
+        <div class="mision-contenido">
 
-        contenedorMisiones.appendChild(div);
-    });
+            <div class="mision-encabezado">
+                <h3>${mision.nombre}</h3>
+                <span class="dificultad dificultad-${mision.dificultad.toLowerCase()}">
+                    ${mision.dificultad}
+                </span>
+            </div>
 
-    const contenedorTienda = document.getElementById("lista-tienda");
+            <p class="mision-descripcion">
+                ${mision.descripcion}
+            </p>
+
+            <div class="mision-recompensas">
+                <span>💰 $${gananciaEst}</span>
+                <span>⚡ ${mision.costoEnergia} energía</span>
+                <span>⏱️ ${mision.duracion} segundos</span>
+            </div>
+
+            <div class="mision-progreso ${enCurso ? "progreso-visible" : ""}">
+                <progress
+                    id="progreso-${mision.id}"
+                    max="100"
+                    value="0">
+                </progress>
+
+                <span id="tiempo-${mision.id}">
+                    ${enCurso ? "En curso..." : ""}
+                </span>
+            </div>
+
+            <button
+                type="button"
+                class="btn-mision"
+                ${!disponible || enCurso || juego.energia < mision.costoEnergia ? "disabled" : ""}>
+                ${
+                    !disponible
+                    ? `🔒 Desbloquea en nivel ${mision.nivelReq}`
+                    : enCurso
+                    ? "⏳ Misión en curso"
+                    : juego.energia < mision.costoEnergia
+                    ? "⚡ Energía insuficiente"
+                    : "Comenzar misión →"
+                }
+            </button>
+
+        </div>
+    `;
+
+    const boton = tarjeta.querySelector(".btn-mision");
+
+    if (disponible && !enCurso && juego.energia >= mision.costoEnergia) {
+        boton.addEventListener("click", () => iniciarMision(mision.id));
+    }
+
+    contenedorMisiones.appendChild(tarjeta);
+});
+
     contenedorTienda.innerHTML = "";
 
     tienda.forEach(mejora => {
