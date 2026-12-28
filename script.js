@@ -1,5 +1,7 @@
-let juego = {
+
+juego = {
     dinero: 0,
+    xp: 0,
     nivel: 1,
     misionesCompletadas: 0,
     energia: 100,
@@ -8,7 +10,6 @@ let juego = {
     multiplicador: 1,
     mejorasCompradas: {}
 };
-
 
 const misiones = [
     {
@@ -98,12 +99,33 @@ function obtenerRango(nivel) {
 }
 
 function actualizarNivel() {
-    if (juego.dinero >= 3000) juego.nivel = 5;
-    else if (juego.dinero >= 1000) juego.nivel = 4;
-    else if (juego.dinero >= 400) juego.nivel = 3;
-    else if (juego.dinero >= 100) juego.nivel = 2;
+    if (juego.xp >= 1100) juego.nivel = 5;
+    else if (juego.xp >= 650) juego.nivel = 4;
+    else if (juego.xp >= 300) juego.nivel = 3;
+    else if (juego.xp >= 100) juego.nivel = 2;
     else juego.nivel = 1;
 }
+
+function obtenerXPProximoNivel() {
+    const limites = [0, 100, 300, 650, 1100];
+
+    if (juego.nivel >= 5) return 1100;
+
+    return limites[juego.nivel];
+}
+
+function obtenerProgresoXP() {
+    const limites = [0, 100, 300, 650, 1100];
+
+    if (juego.nivel >= 5) return 100;
+
+    const inicio = limites[juego.nivel - 1];
+    const final = limites[juego.nivel];
+
+    return Math.floor(
+        ((juego.xp - inicio) / (final - inicio)) * 100
+    );
+}   
 
 function obtenerCostoMejora(mejora) {
     const cantidad = juego.mejorasCompradas[mejora.id] || 0;
@@ -131,11 +153,25 @@ function mostrarAnimacionZelda(texto, esNivel = false) {
 
 function cargarJuego() {
     const guardado = localStorage.getItem("progresoJuegoRiqueza");
+
     if (guardado) {
         try {
             const datos = JSON.parse(guardado);
             juego = { ...juego, ...datos };
-        } catch (_) {}
+
+            if (typeof juego.xp !== "number" || !Number.isFinite(juego.xp)) {
+                juego.xp = 0;
+            }
+
+            if (!juego.mejorasCompradas) {
+                juego.mejorasCompradas = {};
+            }
+
+            actualizarNivel();
+
+        } catch (error) {
+            console.error("Error al cargar la partida:", error);
+        }
     }
 }
 
@@ -182,17 +218,18 @@ function completarMision(mision) {
     const gananciaFinal = Math.floor(mision.ganancia * juego.multiplicador);
     juego.dinero += gananciaFinal;
     juego.misionesCompletadas += 1;
+    juego.xp += mision.experiencia;
     animPersonaje.destello = 25;
 
     const nivelAnterior = juego.nivel;
     actualizarNivel();
 
-    let texto = `Completaste "${mision.nombre}" y ganaste $${gananciaFinal}.`;
+    let texto = `Completaste "${mision.nombre}" y ganaste $${gananciaFinal} y ${mision.experiencia} XP.`;
     if (juego.nivel > nivelAnterior) {
         texto += ` ¡Subiste al Nivel ${juego.nivel}: ${obtenerRango(juego.nivel)}!`;
         mostrarAnimacionZelda(`★ ¡NIVEL ${juego.nivel}! +$${gananciaFinal} ★`, true);
     } else {
-        mostrarAnimacionZelda(`💎 +$${gananciaFinal}`);
+        mostrarAnimacionZelda(`💎 +$${gananciaFinal} | +${mision.experiencia} XP`);
     }
 
     mostrarMensaje(texto);
@@ -245,6 +282,30 @@ function actualizarEstado() {
     const barraEnergia = document.getElementById("barra-energia");
     barraEnergia.max = juego.energiaMax;
     barraEnergia.value = Math.floor(juego.energia);
+
+    const experiencia = document.getElementById("experiencia");
+const experienciaSiguiente = document.getElementById("experiencia-siguiente");
+const barraXP = document.getElementById("barra-experiencia");
+const porcentajeXP = document.getElementById("porcentaje-experiencia");
+
+if (experiencia) {
+    experiencia.textContent = `${juego.xp} XP`;
+}
+
+if (experienciaSiguiente) {
+    experienciaSiguiente.textContent =
+        juego.nivel >= 5
+        ? "¡Nivel máximo alcanzado!"
+        : `${obtenerXPProximoNivel() - juego.xp} XP para nivel ${juego.nivel + 1}`;
+}
+
+if (barraXP) {
+    barraXP.value = obtenerProgresoXP();
+}
+
+if (porcentajeXP) {
+    porcentajeXP.textContent = `${obtenerProgresoXP()}%`;
+}
 }
 
 function actualizarPantalla() {
@@ -252,6 +313,7 @@ function actualizarPantalla() {
 
     
 const contenedorMisiones = document.getElementById("lista-misiones");
+const contenedorTienda = document.getElementById("lista-tienda");
 contenedorMisiones.innerHTML = "";
 
 misiones.forEach(mision => {
@@ -282,10 +344,11 @@ misiones.forEach(mision => {
             </p>
 
             <div class="mision-recompensas">
-                <span>💰 $${gananciaEst}</span>
-                <span>⚡ ${mision.costoEnergia} energía</span>
-                <span>⏱️ ${mision.duracion} segundos</span>
-            </div>
+    <span>💰 $${gananciaEst}</span>
+    <span>⭐ ${mision.experiencia} XP</span>
+    <span>⚡ ${mision.costoEnergia} energía</span>
+    <span>⏱️ ${mision.duracion} segundos</span>
+</div>
 
             <div class="mision-progreso ${enCurso ? "progreso-visible" : ""}">
                 <progress
