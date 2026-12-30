@@ -1,65 +1,46 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>De la Ruina a la Riqueza</title>
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>De la Ruina a la Riqueza</title>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Nunito:wght@500;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <main class="contenedor-juego">
-        <header class="cabecera">
-            <h1>De la Ruina a la Riqueza</h1>
-            <nav class="selector-modo" aria-label="Modo de juego">
-                <button id="modo-misiones" type="button" class="activo">Modo Misiones</button>
-                <button id="modo-survivor" type="button">Modo Survivor</button>
-            </nav>
-        </header>
-
-        <section id="panel-misiones">
-            <canvas id="escena-juego" width="700" height="170"></canvas>
-
-            <section class="panel hud-panel">
-                <p>Dinero: $<span id="dinero">0</span> | Ingresos automáticos: $<span id="pasivo">0</span>/seg</p>
-                <p>Nivel: <span id="nivel">1</span> - <span id="rango">En la ruina</span></p>
-                <p>
-                    Energía: <span id="energia">100</span>/<span id="energia-max">100</span>
-                    <progress id="barra-energia" max="100" value="100"></progress>
-                    <button id="btn-descansar" type="button">Descansar (+Energía gratis)</button>
-                </p>
-                <p>Misiones completadas: <span id="misiones-completadas">0</span></p>
-            </section>
-
-            <h2>Misiones disponibles</h2>
-            <div id="lista-misiones"></div>
-
-            <h2>Tienda de mejoras e inversiones</h2>
-            <div id="lista-tienda"></div>
-        </section>
-
-        <section id="panel-survivor" class="oculto">
-            <div class="survivor-hud">
-                <span>$ <strong id="srv-dinero">0</strong></span>
-                <span>HP <strong id="srv-hp">100/100</strong></span>
-                <span>Oleada <strong id="srv-oleada">1</strong></span>
-                <span>Rango <strong id="srv-rango">1 - En la ruina</strong></span>
-                <button id="srv-pausa" type="button">Pausa / Tienda</button>
-            </div>
-
-            <div class="survivor-escena">
-                <canvas id="canvas-survivor" width="760" height="420"></canvas>
-                <aside id="srv-tienda" class="srv-tienda-panel">
-                    <h3>Mejoras rápidas</h3>
-                    <div id="srv-lista-mejoras"></div>
-                </aside>
-            </div>
-            <p class="ayuda-controles">Muévete con <strong>WASD</strong> o <strong>Flechas</strong>. Tu personaje ataca solo y recoge monedas.</p>
-        </section>
-
-        <p id="mensaje">Última acción: ¡Empieza trabajando para salir de la ruina!</p>
-        <button id="btn-reiniciar" type="button">Reiniciar progreso</button>
-    </main>
-
-    <script src="script.js"></script>
+<header class="hud">
+  <div class="dinero">$<span id="dinero">0</span><small id="pasivo"></small></div>
+  <div class="barra energia"><i id="b-energia"></i><span id="t-energia"></span></div>
+  <div class="barra xp"><i id="b-xp"></i><span id="t-xp"></span></div>
+</header>
+<main>
+  <section class="mundo">
+    <canvas id="ciudad" width="360" height="200" aria-label="Tu casa y tu personaje"></canvas>
+    <p id="mensaje" aria-live="polite">Toca un trabajo para ganar tus primeros pesos.</p>
+    <div class="meta"><span id="meta"></span><button id="descansar">Descansar</button></div>
+  </section>
+  <section class="juego">
+    <nav>
+      <button data-tab="trabajos" class="activo">Trabajar</button>
+      <button data-tab="negocios">Negocios</button>
+      <button data-tab="mejoras">Mejoras</button>
+      <button data-tab="survivor">Survivor</button>
+    </nav>
+    <div id="trabajos" class="vista"></div>
+    <div id="negocios" class="vista" hidden></div>
+    <div id="mejoras" class="vista" hidden></div>
+    <div id="survivor" class="vista" hidden>
+      <p class="srv-hud" id="srv-hud"></p>
+      <div class="arena">
+        <canvas id="batalla" width="360" height="400"></canvas>
+        <div id="capa"></div>
+      </div>
+      <p class="ayuda">Arrastra el dedo sobre el campo para moverte, o usa WASD y las flechas. Atacas solo.</p>
+    </div>
+    <button id="reiniciar">Borrar mi partida</button>
+  </section>
+</main>
+<dialog id="mini"></dialog>
+<script src="script.js"></script>
 </body>
 </html>

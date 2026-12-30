@@ -1,293 +1,45 @@
-body {
-    font-family: "Courier New", Courier, monospace;
-    background-color: #182232;
-    color: #f4f7fb;
-    max-width: 1020px;
-    margin: 20px auto;
-    padding: 16px;
-    border: 4px solid #f2c94c;
-    border-radius: 8px;
-}
-
-h1, h2, h3 {
-    color: #ffd166;
-    text-shadow: 2px 2px #0b1018;
-    margin-top: 8px;
-}
-
-#escena-juego {
-    width: 100%;
-    height: auto;
-    display: block;
-    border: 3px solid #8ab4f8;
-    border-radius: 6px;
-    background-color: #202938;
-    image-rendering: pixelated;
-    margin-bottom: 12px;
-}
-
-.panel, #lista-misiones > div, #lista-tienda > div {
-    background-color: #23334d;
-    border: 2px solid #5c7cfa;
-    border-radius: 6px;
-    padding: 8px 10px;
-    margin-bottom: 8px;
-}
-
-button {
-    font-family: inherit;
-    background-color: #2b8a3e;
-    color: #ffffff;
-    border: 2px solid #ffd166;
-    border-radius: 4px;
-    padding: 6px 10px;
-    margin: 2px 0;
-    cursor: pointer;
-    transition: transform 0.1s ease, filter 0.15s ease;
-}
-
-button:hover:not(:disabled) {
-    filter: brightness(1.15);
-    transform: translateY(-2px);
-}
-
-button:disabled {
-    background-color: #3a404a;
-    color: #9aa5b1;
-    border-color: #616e7c;
-    cursor: not-allowed;
-}
-
-progress {
-    accent-color: #ffd166;
-    height: 15px;
-    vertical-align: middle;
-}
-
-.recompensa-flotante {
-    position: fixed;
-    left: 50%;
-    top: 40%;
-    transform: translateX(-50%);
-    font-size: 1.4rem;
-    font-weight: bold;
-    color: #ffd166;
-    text-shadow: 2px 2px #000;
-    pointer-events: none;
-    animation: flotarArriba 1.2s ease-out forwards;
-    z-index: 100;
-}
-
-@keyframes flotarArriba {
-    0% { opacity: 0; transform: translate(-50%, 10px) scale(0.85); }
-    25% { opacity: 1; transform: translate(-50%, -15px) scale(1.15); }
-    100% { opacity: 0; transform: translate(-50%, -70px) scale(1); }
-}
-
-/* Distribución visual de misiones y tienda */
-#lista-misiones,
-#lista-tienda {
-    display: grid;
-    gap: 10px;
-}
-
-#lista-tienda {
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-}
-
-#lista-misiones > div,
-#lista-tienda > div {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 8px 10px;
-    border-radius: 8px;
-    background: rgba(10, 20, 45, 0.55);
-    border: 1px solid rgba(255, 209, 102, 0.25);
-}
-
-/* Botones de misiones y tienda */
-#lista-misiones button,
-#lista-tienda button {
-    flex: 1;
-    text-align: left;
-    padding: 10px 14px;
-    border-radius: 6px;
-    border: 2px solid #ffd166;
-    background: linear-gradient(180deg, #2b9348 0%, #1b6b33 100%);
-    color: #ffffff;
-    font-family: "Courier New", monospace;
-    font-size: 13px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: transform 0.12s ease, filter 0.12s ease, box-shadow 0.12s ease;
-    box-shadow: 0 3px 0 #0f3d1d;
-}
-
-#lista-misiones button:hover:not(:disabled),
-#lista-tienda button:hover:not(:disabled) {
-    transform: translateY(-2px);
-    filter: brightness(1.08);
-    box-shadow: 0 5px 0 #0f3d1d, 0 0 12px rgba(255, 209, 102, 0.35);
-}
-
-#lista-misiones button:active:not(:disabled),
-#lista-tienda button:active:not(:disabled) {
-    transform: translateY(2px);
-    box-shadow: 0 1px 0 #0f3d1d;
-}
-
-/* Botones bloqueados o sin saldo */
-#lista-misiones button:disabled,
-#lista-tienda button:disabled {
-    background: #2b3344;
-    border-color: #5c677d;
-    color: #a5b1c2;
-    box-shadow: none;
-    cursor: not-allowed;
-    opacity: 0.85;
-}
-
-/* Barra de progreso y cronómetro en misiones */
-#lista-misiones progress {
-    width: 110px;
-    height: 14px;
-    accent-color: #ffd166;
-    border-radius: 4px;
-}
-
-#lista-misiones span {
-    min-width: 42px;
-    text-align: right;
-    font-size: 12px;
-    color: #ffd166;
-    font-weight: bold;
-}
-
-/* Botón reiniciar más discreto */
-#btn-reiniciar {
-    margin-top: 8px;
-    padding: 9px 14px;
-    border-radius: 6px;
-    border: 1px solid #ff6b6b;
-    background: rgba(120, 25, 35, 0.75);
-    color: #ffe3e3;
-    font-family: "Courier New", monospace;
-    font-weight: bold;
-    cursor: pointer;
-    transition: background 0.15s ease, transform 0.12s ease;
-}
-
-#btn-reiniciar:hover {
-    background: #9e2a2b;
-    transform: translateY(-1px);
-}
-
-.oculto {
-    display: none !important;
-}
-
-.cabecera {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 14px;
-}
-
-.selector-modo {
-    display: flex;
-    gap: 8px;
-}
-
-.selector-modo button {
-    padding: 8px 14px;
-    border-radius: 6px;
-    border: 2px solid #ffd166;
-    background: #1b2845;
-    color: #f8f9fa;
-    font-family: "Courier New", monospace;
-    font-weight: bold;
-    cursor: pointer;
-}
-
-.selector-modo button.activo {
-    background: linear-gradient(180deg, #2b9348 0%, #1b6b33 100%);
-    border-color: #fff3b0;
-    color: #ffffff;
-    box-shadow: 0 0 10px rgba(255, 209, 102, 0.35);
-}
-
-.survivor-hud {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 14px;
-    align-items: center;
-    padding: 10px 14px;
-    margin-bottom: 10px;
-    border-radius: 8px;
-    background: #102040;
-    border: 1px solid #ffd166;
-    color: #ffd166;
-}
-
-.survivor-hud strong {
-    color: #ffffff;
-}
-
-.survivor-escena {
-    display: grid;
-    grid-template-columns: 1fr 240px;
-    gap: 12px;
-    align-items: start;
-}
-
-#canvas-survivor {
-    width: 100%;
-    height: auto;
-    border-radius: 8px;
-    border: 2px solid #ffd166;
-    background: #18202c;
-    image-rendering: pixelated;
-}
-
-.srv-tienda-panel {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 10px;
-    border-radius: 8px;
-    background: rgba(10, 20, 45, 0.85);
-    border: 1px solid rgba(255, 209, 102, 0.45);
-}
-
-.srv-tienda-panel button {
-    width: 100%;
-    text-align: left;
-    padding: 8px 10px;
-    border-radius: 6px;
-    border: 1px solid #ffd166;
-    background: #243b6b;
-    color: #ffffff;
-    font-family: "Courier New", monospace;
-    font-size: 12px;
-    cursor: pointer;
-}
-
-.srv-tienda-panel button:disabled {
-    opacity: 0.55;
-    cursor: not-allowed;
-}
-
-.ayuda-controles {
-    margin-top: 8px;
-    font-size: 13px;
-    color: #cbd5e1;
-}
-
-@media (max-width: 820px) {
-    .survivor-escena {
-        grid-template-columns: 1fr;
-    }
-}
+:root{--noche:#1d1b3a;--panel:#2b2856;--linea:#47427f;--oro:#ffc83d;--rosa:#ff4f8b;--turquesa:#2ed3c6;--texto:#fff8ea;--suave:#bdb6e3}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{background:var(--noche);color:var(--texto);font:500 15px/1.4 Nunito,system-ui,sans-serif}
+button{font:800 14px Nunito,system-ui,sans-serif;cursor:pointer;border:0;border-radius:8px;padding:10px 14px;background:var(--oro);color:var(--noche);box-shadow:0 4px 0 #b58413}
+button:active:enabled{transform:translateY(3px);box-shadow:0 1px 0 #b58413}
+button:disabled{background:var(--linea);color:var(--suave);box-shadow:none;cursor:default}
+button:focus-visible{outline:3px solid var(--turquesa);outline-offset:2px}
+.hud,main{max-width:980px;margin:auto;padding:12px}
+.hud{position:sticky;top:0;z-index:5;background:var(--noche);display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:center}
+.dinero{grid-row:span 2;font:700 34px "Pixelify Sans",monospace;color:var(--oro);min-width:110px}
+.dinero small{display:block;font-size:14px;color:var(--turquesa)}
+.barra{position:relative;height:20px;background:var(--panel);border-radius:4px;overflow:hidden}
+.barra i{position:absolute;inset:0 auto 0 0;transition:width .2s}
+.barra span{position:relative;display:block;text-align:center;font-size:12px;font-weight:800;text-shadow:0 1px 2px #000}
+.energia i{background:#1c9d8f}.xp i{background:#c93470}
+main{display:grid;gap:16px}
+canvas{display:block;width:100%;image-rendering:pixelated;border-radius:12px}
+#mensaje{margin:10px 0;min-height:42px;font-weight:800}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:2px dashed var(--linea);padding-top:10px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:3px solid var(--linea);margin-bottom:12px}
+nav button{background:none;color:var(--suave);box-shadow:none;border-radius:8px 8px 0 0;padding:12px 2px}
+nav button.activo{background:var(--linea);color:var(--texto)}
+.fila{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--linea)}
+.fila .icono{font-size:28px}
+.fila h3{font:500 17px "Pixelify Sans",monospace}
+.fila p{color:var(--suave);font-size:13px}
+.fila .avance{grid-column:1/-1;height:6px;background:var(--panel)}
+.avance i{display:block;height:100%;width:0;background:var(--turquesa)}
+.arena{position:relative}
+#batalla{touch-action:none;background:#14122b}
+#capa{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:30px;background:#14122bdd;border-radius:12px;text-align:center}
+.srv-hud{font-weight:800;margin-bottom:8px}
+.ayuda{color:var(--suave);font-size:13px;margin-top:8px}
+#reiniciar{margin-top:24px;background:none;color:var(--suave);box-shadow:none;text-decoration:underline}
+@media(min-width:860px){main{grid-template-columns:1.15fr 1fr;align-items:start}.mundo{position:sticky;top:80px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#mini{margin:auto;width:min(94vw,380px);padding:18px;border:3px solid var(--oro);border-radius:14px;background:var(--panel);color:var(--texto);text-align:center}
+#mini::backdrop{background:#000b}
+#mini h3{font:700 22px "Pixelify Sans",monospace}
+#mini>div>button{width:100%;margin-top:12px}
+#mini .tablero{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;touch-action:none;user-select:none}
+#mini .tablero button{height:76px;margin:0;font-size:28px}
+.pedido{grid-column:1/-1;font-size:26px}
+.marcador{margin-top:8px;font-weight:800;color:var(--turquesa)}
